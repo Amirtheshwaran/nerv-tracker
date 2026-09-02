@@ -172,8 +172,52 @@ canvas.addEventListener('pointerup', (e) => {
   if (er < 7) focusTarget(earth.focusTarget)
 })
 
+// ---------- hover affordance ----------
+let hoverX = 0
+let hoverY = 0
+let hoverScheduled = false
+function updateHoverCursor(clientX: number, clientY: number) {
+  pointer.set((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1)
+  raycaster.setFromCamera(pointer, camera)
+  let hit = false
+  const meshes = [...asteroids.pickables, ...solar.pickables]
+  if (raycaster.intersectObjects(meshes, false).length) hit = true
+  if (!hit && swarm.points) {
+    raycaster.params.Points.threshold = Math.max(0.05, focusCam.distance * 0.008)
+    if (raycaster.intersectObject(swarm.points, false).length) hit = true
+  }
+  if (!hit) {
+    const er = raycaster.ray.distanceToPoint(new THREE.Vector3(0, 0, 0))
+    if (er < 7) hit = true
+  }
+  canvas.style.cursor = hit ? 'pointer' : 'crosshair'
+}
+canvas.addEventListener('pointermove', (e) => {
+  hoverX = e.clientX
+  hoverY = e.clientY
+  if (hoverScheduled) return
+  hoverScheduled = true
+  requestAnimationFrame(() => {
+    hoverScheduled = false
+    updateHoverCursor(hoverX, hoverY)
+  })
+})
+
+// ---------- operator briefing ----------
+const BRIEFING_SEEN_KEY = 'nerv_briefing_seen'
+function dismissBriefing() {
+  hud.hideBriefing()
+  localStorage.setItem(BRIEFING_SEEN_KEY, '1')
+}
+hud.bindHelp(() => hud.showBriefing(), dismissBriefing)
+
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') focusTarget(earth.focusTarget)
+  if (e.key !== 'Escape') return
+  if (!document.getElementById('briefing')!.classList.contains('hidden')) {
+    dismissBriefing()
+    return
+  }
+  focusTarget(earth.focusTarget)
 })
 
 hud.bindWarpButtons((w) => clock.setWarp(w))
@@ -200,12 +244,13 @@ async function loadSatellites() {
     swarm.init(records)
   } catch (e) {
     console.error(e)
-    hud.setMagi('celestrak', 'err', 'OFFLINE')
+    hud.setMagi('celestrak', 'err', 'OFFLINE', loadSatellites)
   }
 }
 
 async function loadAsteroids() {
   hud.setMagi('jpl', 'busy', 'SYNC')
+  hud.renderThreatLoading()
   try {
     const feed = await fetchCloseApproaches()
     hud.setNeoCensus(feed.count, feed.hazardous)
@@ -247,18 +292,33 @@ async function loadAsteroids() {
         console.warn('orbit failed for', ap.des, e)
       }
     }
-    hud.setMagi('neows', okCount ? 'ok' : 'err', okCount ? 'ONLINE' : 'DEGRADED')
+    hud.setMagi('neows', okCount ? 'ok' : 'err', okCount ? 'ONLINE' : 'DEGRADED', loadAsteroids)
   } catch (e) {
     console.error(e)
-    hud.setMagi('jpl', 'err', 'OFFLINE')
-    hud.setMagi('neows', 'err', 'OFFLINE')
+    const rateLimited = /\s429$/.test(String((e as Error)?.message))
+    hud.setMagi('jpl', 'err', rateLimited ? 'RATE LIMIT' : 'OFFLINE', loadAsteroids)
+    hud.setMagi('neows', 'err', 'OFFLINE', loadAsteroids)
+    hud.renderThreatError(
+      rateLimited
+        ? 'NASA DEMO_KEY RATE LIMIT HIT. GET A FREE KEY AT api.nasa.gov AND OPEN THIS PAGE WITH ?key=YOURKEY'
+        : 'CNEOS FEED UNREACHABLE — CHECK YOUR CONNECTION',
+      loadAsteroids,
+    )
   }
 }
 
+hud.initMagiRetry()
 hud.setBoot('ACQUIRING ORBITAL ELEMENTS...')
-loadSatellites()
-loadAsteroids()
-setTimeout(() => hud.bootDone(), 2600)
+const MIN_BOOT_MS = 1600
+const bootStart = performance.now()
+Promise.allSettled([loadSatellites(), loadAsteroids()]).then(() => {
+  hud.setBoot('MAGI SYNCHRONIZED')
+  const remaining = MIN_BOOT_MS - (performance.now() - bootStart)
+  setTimeout(() => {
+    hud.bootDone()
+    if (!localStorage.getItem(BRIEFING_SEEN_KEY)) hud.showBriefing()
+  }, Math.max(0, remaining))
+})
 
 // ---------- main loop ----------
 let lastReal = performance.now()

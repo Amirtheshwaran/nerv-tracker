@@ -27,7 +27,7 @@
           <div class="subtitle">近地球遭遇監視システム // TERMINAL 03</div>
         </div>
         <div class="clock-block">
-          <div class="clock-row"><span class="lbl">UTC</span><span id="clock-utc">--:--:--</span></div>
+          <div class="clock-row"><span class="lbl">UTC</span><span id="clock-utc">--:--:--</span><button id="help-btn" title="Operator briefing / controls">?</button></div>
           <div class="clock-row"><span class="lbl">SIM</span><span id="clock-sim">--:--:--</span></div>
           <div id="warp-controls">
             <button data-warp="0">II</button>
@@ -113,6 +113,39 @@
           <div class="boot-nerv">NERV</div>
           <div class="boot-line">NEAR-EARTH ENCOUNTER SYSTEM</div>
           <div class="boot-line" id="boot-status">INITIALIZING MAGI...</div>
+        </div>
+      </div>
+
+      <!-- operator briefing / help overlay -->
+      <div id="briefing" class="hidden">
+        <div class="briefing-inner">
+          <div class="panel-head">
+            <span>OPERATOR BRIEFING</span><span class="panel-head-jp">操作説明</span>
+          </div>
+          <div class="briefing-section">
+            <div class="briefing-label">NAVIGATION</div>
+            <div class="briefing-row"><b>DRAG</b><span>ORBIT THE VIEW</span></div>
+            <div class="briefing-row"><b>SCROLL</b><span>ZOOM IN / OUT</span></div>
+            <div class="briefing-row"><b>CLICK OBJECT</b><span>TRACK IT &amp; PULL UP DATA</span></div>
+            <div class="briefing-row"><b>ESC</b><span>RETURN TO EARTH</span></div>
+          </div>
+          <div class="briefing-section">
+            <div class="briefing-label">TIME WARP // TOP RIGHT</div>
+            <div class="briefing-row"><b>II 1x 60x 600x 1H/S 1D/S</b><span>PAUSE UP TO 1 DAY/SEC</span></div>
+          </div>
+          <div class="briefing-section">
+            <div class="briefing-label">MARKER LEGEND</div>
+            <div class="briefing-legend">
+              <span><i class="sw sw-star"></i>STARLINK</span>
+              <span><i class="sw sw-ow"></i>ONEWEB</span>
+              <span><i class="sw sw-nav"></i>GNSS</span>
+              <span><i class="sw sw-other"></i>OTHER SAT</span>
+              <span><i class="sw sw-ast"></i>ASTEROID</span>
+              <span><i class="sw sw-pha"></i>HAZARDOUS</span>
+            </div>
+          </div>
+          <div class="panel-note dim">THREAT BOARD (LEFT) AND CENSUS / MAGI (BOTTOM) UPDATE LIVE FROM CELESTRAK AND CNEOS. CLICK ANY ROW TO TRACK THAT OBJECT.</div>
+          <button id="briefing-close">ACKNOWLEDGE ▸ BEGIN TRACKING</button>
         </div>
       </div>
     </div>
