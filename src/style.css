@@ -109,6 +109,16 @@ html, body {
 .clock-row .lbl { color: var(--org-dim); margin-right: 8px; font-size: 10px; letter-spacing: 0.2em; }
 .clock-row span:last-child { color: var(--grn); text-shadow: 0 0 6px rgba(99, 255, 158, 0.4); }
 
+#help-btn {
+  margin-left: 10px;
+  width: 16px; height: 16px;
+  font-family: var(--mono); font-size: 10px; line-height: 1;
+  background: transparent; color: var(--org-dim);
+  border: 1px solid var(--line-dim); border-radius: 50%;
+  cursor: pointer;
+}
+#help-btn:hover { color: var(--org); border-color: var(--line); box-shadow: 0 0 8px rgba(255, 107, 26, 0.4); }
+
 #warp-controls { margin-top: 5px; display: flex; gap: 4px; justify-content: flex-end; }
 #warp-controls button, .quick {
   font-family: var(--mono); font-size: 10px;
@@ -209,6 +219,67 @@ html, body {
 .sw-ow { background: #b48cff; box-shadow: 0 0 5px #b48cff; }
 .sw-nav { background: #ffc233; box-shadow: 0 0 5px #ffc233; }
 .sw-other { background: #3f7a55; }
+.sw-ast { background: var(--amb); box-shadow: 0 0 5px var(--amb); }
+.sw-pha { background: var(--red); box-shadow: 0 0 5px var(--red); }
+
+/* ---------- MAGI retry ---------- */
+.magi-row.retryable { cursor: pointer; }
+.magi-row.retryable:hover .magi-state { color: #fff; text-shadow: 0 0 8px var(--red); }
+.magi-row.retryable .magi-state::after { content: ' ↻'; }
+
+/* ---------- threat board error / retry ---------- */
+#threat-list li.error-row {
+  color: var(--red); font-size: 10px; line-height: 1.6;
+  border-left: 2px solid var(--red);
+  cursor: default;
+}
+#threat-list li.error-row .retry-btn {
+  display: block; margin-top: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+  background: transparent; color: var(--red);
+  border: 1px solid var(--red); padding: 3px 8px; cursor: pointer;
+}
+#threat-list li.error-row .retry-btn:hover { background: rgba(255, 45, 45, 0.15); }
+
+/* ---------- operator briefing ---------- */
+#briefing {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(2, 3, 4, 0.82);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto;
+}
+#briefing.hidden { display: none; }
+.briefing-inner {
+  width: 420px; max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+  padding: 14px 18px 18px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.briefing-section { margin-top: 12px; }
+.briefing-label {
+  font-family: var(--disp); font-weight: 600; font-size: 11px;
+  letter-spacing: 0.2em; color: var(--cyn);
+  text-shadow: 0 0 6px rgba(110, 231, 255, 0.4);
+  margin-bottom: 5px;
+}
+.briefing-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 11px; padding: 2px 0; color: var(--org-dim);
+}
+.briefing-row b { color: #fff; font-weight: 400; letter-spacing: 0.06em; white-space: nowrap; }
+.briefing-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 10px; color: var(--org-dim); }
+.briefing-legend span { display: flex; align-items: center; }
+#briefing-close {
+  display: block; width: 100%; margin-top: 16px;
+  font-family: var(--disp); font-weight: 600; font-size: 13px; letter-spacing: 0.14em;
+  background: var(--org); color: #000; border: none;
+  padding: 9px 0; cursor: pointer;
+  box-shadow: 0 0 12px rgba(255, 107, 26, 0.5);
+}
+#briefing-close:hover { background: #ff8438; }
 
 /* ---------- overlays ---------- */
 #scanlines {

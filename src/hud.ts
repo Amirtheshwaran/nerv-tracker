@@ -4,10 +4,26 @@ const $ = (id: string) => document.getElementById(id)!
 
 export type MagiId = 'jpl' | 'neows' | 'celestrak'
 
-export function setMagi(id: MagiId, state: 'busy' | 'ok' | 'err', text: string) {
+const magiRetry = new Map<MagiId, () => void>()
+
+export function setMagi(id: MagiId, state: 'busy' | 'ok' | 'err', text: string, onRetry?: () => void) {
   const row = $(`magi-${id}`)
-  row.className = `magi-row ${state}`
+  const retryable = state === 'err' && !!onRetry
+  row.className = `magi-row ${state}${retryable ? ' retryable' : ''}`
+  row.title = retryable ? 'Click to retry' : ''
   row.querySelector('.magi-state')!.textContent = text
+  if (onRetry) magiRetry.set(id, onRetry)
+}
+
+// call once at startup - delegates clicks on any MAGI row currently in a retryable state
+export function initMagiRetry() {
+  document.querySelectorAll<HTMLElement>('.magi-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      if (!row.classList.contains('retryable')) return
+      const id = row.id.replace('magi-', '') as MagiId
+      magiRetry.get(id)?.()
+    })
+  })
 }
 
 export function setBoot(status: string) {
@@ -79,6 +95,16 @@ export interface ThreatRow {
   diameterKm: number | null
 }
 
+export function renderThreatLoading() {
+  $('threat-list').innerHTML = '<li class="loading-row">ACQUIRING JPL FEED...</li>'
+}
+
+export function renderThreatError(message: string, onRetry: () => void) {
+  const ul = $('threat-list')
+  ul.innerHTML = `<li class="error-row">${message}<button class="retry-btn" type="button">RETRY</button></li>`
+  ul.querySelector('.retry-btn')!.addEventListener('click', onRetry)
+}
+
 export function renderThreatBoard(rows: ThreatRow[], onSelect: (key: string) => void) {
   const ul = $('threat-list')
   ul.innerHTML = ''
@@ -116,6 +142,23 @@ export function setTarget(name: string, klass: string, rows: [string, string, bo
         `<tr${warn ? ' class="warn"' : ''}><td>${k}</td><td>${v}</td></tr>`,
     )
     .join('')
+}
+
+// ---------- operator briefing ----------
+export function showBriefing() {
+  $('briefing').classList.remove('hidden')
+}
+
+export function hideBriefing() {
+  $('briefing').classList.add('hidden')
+}
+
+export function bindHelp(onOpen: () => void, onClose: () => void) {
+  $('help-btn').addEventListener('click', onOpen)
+  $('briefing-close').addEventListener('click', onClose)
+  $('briefing').addEventListener('click', (e) => {
+    if (e.target === $('briefing')) onClose()
+  })
 }
 
 // ---------- floating 3D labels ----------
