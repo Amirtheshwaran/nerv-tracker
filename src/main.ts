@@ -18,7 +18,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 renderer.setSize(window.innerWidth, window.innerHeight)
 
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x020304)
+scene.background = new THREE.Color(0x0f1113)
 
 const camera = new THREE.PerspectiveCamera(
   45,
@@ -227,6 +227,30 @@ hud.bindQuickFocus((what) => {
   if (what === 'sun') focusTarget(solar.focusTargets.find((f) => f.kind === 'sun')!)
   if (what === 'iss' && swarm.issIndex >= 0)
     focusTarget(swarm.makeFocusTarget(swarm.issIndex), swarm.issIndex)
+})
+
+// ---------- search implementation ----------
+hud.bindSearch((query) => {
+  if (!query) return
+  
+  // 1. Try asteroids
+  const ast = asteroids.tracked.find(a => 
+    a.approach.des.toUpperCase().includes(query) || 
+    a.body.fullname.toUpperCase().includes(query)
+  )
+  if (ast) {
+    focusTarget(ast.focusTarget, -1, ast)
+    return
+  }
+
+  // 2. Try satellites
+  if (swarm.points) {
+    const satIdx = swarm.norads.findIndex(n => n.includes(query))
+    if (satIdx >= 0) {
+      focusTarget(swarm.makeFocusTarget(satIdx), satIdx)
+      return
+    }
+  }
 })
 
 // ---------- data loading ----------

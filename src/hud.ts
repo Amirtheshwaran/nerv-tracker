@@ -144,11 +144,17 @@ export function setTarget(name: string, klass: string, rows: [string, string, bo
     .join('')
 }
 
+export function bindSearch(onSearch: (query: string) => void) {
+  const input = $('target-search')
+  input.addEventListener('input', (e) => {
+    onSearch((e.target as HTMLInputElement).value.toUpperCase())
+  })
+}
+
 // ---------- operator briefing ----------
 export function showBriefing() {
   $('briefing').classList.remove('hidden')
 }
-
 export function hideBriefing() {
   $('briefing').classList.add('hidden')
 }

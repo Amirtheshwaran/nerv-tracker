@@ -18,8 +18,10 @@
     "world-atlas": "^2.0.2"
   },
   "dependencies": {
+    "postprocessing": "^6.39.5",
     "satellite.js": "^7.1.0",
     "three": "^0.185.1",
+    "three-stdlib": "^2.36.1",
     "topojson-client": "^3.1.0"
   }
 }

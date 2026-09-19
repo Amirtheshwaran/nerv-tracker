@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NERV // NEAR-EARTH ENCOUNTER SYSTEM</title>
+    <title>NEO Tracker // Orbital Observation System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -19,18 +19,17 @@
       <!-- top bar -->
       <header id="topbar">
         <div class="brand">
-          <span class="nerv-mark">NERV</span>
-          <span class="brand-sub">特務機関<br />TOKUMU KIKAN</span>
-        </div>
-        <div class="title-block">
-          <div class="title">NEAR-EARTH ENCOUNTER SYSTEM</div>
-          <div class="subtitle">近地球遭遇監視システム // TERMINAL 03</div>
+          <div class="logo-icon"></div>
+          <div class="brand-text">
+            <span class="brand-main">NEO Tracker</span>
+            <span class="brand-sub">Orbital Observation & Near-Earth Object Monitoring</span>
+          </div>
         </div>
         <div class="clock-block">
-          <div class="clock-row"><span class="lbl">UTC</span><span id="clock-utc">--:--:--</span><button id="help-btn" title="Operator briefing / controls">?</button></div>
+          <div class="clock-row"><span class="lbl">UTC</span><span id="clock-utc">--:--:--</span><button id="help-btn" title="Documentation">?</button></div>
           <div class="clock-row"><span class="lbl">SIM</span><span id="clock-sim">--:--:--</span></div>
           <div id="warp-controls">
-            <button data-warp="0">II</button>
+            <button data-warp="0">Pause</button>
             <button data-warp="1" class="on">1x</button>
             <button data-warp="60">60x</button>
             <button data-warp="600">600x</button>
@@ -42,77 +41,76 @@
 
       <!-- alert banner -->
       <div id="alert-banner" class="hidden">
-        <span class="alert-jp">警告</span>
-        <span id="alert-text">PATTERN ORANGE : POTENTIALLY HAZARDOUS OBJECT IN APPROACH WINDOW</span>
-        <span class="alert-jp">警告</span>
+        <span class="alert-label">NOTIFICATION</span>
+        <span id="alert-text">POTENTIALLY HAZARDOUS OBJECT IN APPROACH WINDOW</span>
       </div>
 
       <!-- left: threat board -->
       <aside id="threat-panel" class="panel">
         <div class="panel-head">
-          <span>THREAT BOARD</span><span class="panel-head-jp">接近天体</span>
+          <span class="ph-title">NEO MONITORING</span>
         </div>
-        <div class="panel-note">CLOSE APPROACHES // 7 DAY WINDOW // CNEOS</div>
+        <div class="panel-note">Close approaches detected within 7-day window (CNEOS/JPL)</div>
+        <div class="search-container">
+          <input type="text" id="target-search" placeholder="Search by ID or Name..." />
+        </div>
         <ul id="threat-list">
-          <li class="loading-row">ACQUIRING JPL FEED...</li>
+          <li class="loading-row">Fetching JPL data...</li>
         </ul>
       </aside>
 
       <!-- right: target readout -->
       <aside id="target-panel" class="panel">
         <div class="panel-head">
-          <span>TARGET</span><span class="panel-head-jp">目標</span>
+          <span class="ph-title">OBJECT DETAILS</span>
         </div>
         <div id="target-name">EARTH</div>
         <div id="target-class">THIRD PLANET // HOMEWORLD</div>
         <table id="target-data"></table>
         <div class="quick-row">
-          <button class="quick" data-focus="earth">EARTH</button>
+          <button class="quick" data-focus="earth">Earth</button>
           <button class="quick" data-focus="iss">ISS</button>
-          <button class="quick" data-focus="moon">MOON</button>
-          <button class="quick" data-focus="sun">SOL</button>
+          <button class="quick" data-focus="moon">Moon</button>
+          <button class="quick" data-focus="sun">Sun</button>
         </div>
-        <div class="panel-note dim">CLICK ANY OBJECT TO TRACK // ESC RETURNS TO EARTH</div>
+        <div class="panel-note dim">Click any orbital object to track and analyze properties.</div>
       </aside>
 
-      <!-- bottom left: MAGI -->
+      <!-- bottom left: system status -->
       <div id="magi" class="panel">
-        <div class="panel-head"><span>MAGI SYS</span><span class="panel-head-jp">三賢人</span></div>
+        <div class="panel-head"><span class="ph-title">SYSTEM STATUS</span></div>
         <div class="magi-row" id="magi-jpl">
-          <span class="magi-dot"></span><span class="magi-name">MELCHIOR·1</span>
-          <span class="magi-src">CNEOS NEO FEED</span><span class="magi-state">STANDBY</span>
+          <span class="magi-dot"></span><span class="magi-name">JPL Feed</span>
+          <span class="magi-src">CNEOS NEO</span><span class="magi-state">Standby</span>
         </div>
         <div class="magi-row" id="magi-neows">
-          <span class="magi-dot"></span><span class="magi-name">BALTHASAR·2</span>
-          <span class="magi-src">CNEOS ORBIT DATA</span><span class="magi-state">STANDBY</span>
+          <span class="magi-dot"></span><span class="magi-name">NEOWS API</span>
+          <span class="magi-src">Orbit Data</span><span class="magi-state">Standby</span>
         </div>
         <div class="magi-row" id="magi-celestrak">
-          <span class="magi-dot"></span><span class="magi-name">CASPER·3</span>
-          <span class="magi-src">CELESTRAK GP</span><span class="magi-state">STANDBY</span>
+          <span class="magi-dot"></span><span class="magi-name">CelesTrak</span>
+          <span class="magi-src">TLE Catalog</span><span class="magi-state">Standby</span>
         </div>
       </div>
 
       <!-- bottom right: census -->
       <div id="census" class="panel">
-        <div class="panel-head"><span>ORBITAL CENSUS</span><span class="panel-head-jp">軌道上</span></div>
+        <div class="panel-head"><span class="ph-title">ORBITAL CENSUS</span></div>
         <div class="census-grid">
-          <div><i class="sw sw-star"></i>STARLINK <b id="n-starlink">0</b></div>
-          <div><i class="sw sw-ow"></i>ONEWEB <b id="n-oneweb">0</b></div>
-          <div><i class="sw sw-nav"></i>NAV/GNSS <b id="n-gnss">0</b></div>
-          <div><i class="sw sw-other"></i>OTHER <b id="n-other">0</b></div>
-          <div class="census-total">TRACKED OBJECTS <b id="n-total">0</b></div>
-          <div class="census-total">NEO / 7 DAYS <b id="n-neo">--</b> · HAZARDOUS <b id="n-haz" class="haz">--</b></div>
+          <div><i class="sw sw-star"></i>Starlink <b id="n-starlink">0</b></div>
+          <div><i class="sw sw-ow"></i>OneWeb <b id="n-oneweb">0</b></div>
+          <div><i class="sw sw-nav"></i>Nav/GNSS <b id="n-gnss">0</b></div>
+          <div><i class="sw sw-other"></i>Other <b id="n-other">0</b></div>
+          <div class="census-total">Active Satellites <b id="n-total">0</b></div>
+          <div class="census-total">NEOs Tracked <b id="n-neo">--</b> · PHAs <b id="n-haz" class="haz">--</b></div>
         </div>
       </div>
 
-      <!-- decorative overlays -->
-      <div id="scanlines"></div>
-      <div id="vignette"></div>
+      <!-- overlays -->
       <div id="boot-screen">
         <div class="boot-inner">
-          <div class="boot-nerv">NERV</div>
-          <div class="boot-line">NEAR-EARTH ENCOUNTER SYSTEM</div>
-          <div class="boot-line" id="boot-status">INITIALIZING MAGI...</div>
+          <div class="boot-logo">NEO Tracker</div>
+          <div class="boot-line" id="boot-status">Initializing orbital engine...</div>
         </div>
       </div>
 
@@ -120,32 +118,32 @@
       <div id="briefing" class="hidden">
         <div class="briefing-inner">
           <div class="panel-head">
-            <span>OPERATOR BRIEFING</span><span class="panel-head-jp">操作説明</span>
+            <span class="ph-title">SYSTEM DOCUMENTATION</span>
           </div>
           <div class="briefing-section">
-            <div class="briefing-label">NAVIGATION</div>
-            <div class="briefing-row"><b>DRAG</b><span>ORBIT THE VIEW</span></div>
-            <div class="briefing-row"><b>SCROLL</b><span>ZOOM IN / OUT</span></div>
-            <div class="briefing-row"><b>CLICK OBJECT</b><span>TRACK IT &amp; PULL UP DATA</span></div>
-            <div class="briefing-row"><b>ESC</b><span>RETURN TO EARTH</span></div>
+            <div class="briefing-label">Interaction Guide</div>
+            <div class="briefing-row"><b>Drag</b><span>Rotate view around focal point</span></div>
+            <div class="briefing-row"><b>Scroll</b><span>Adjust zoom level</span></div>
+            <div class="briefing-row"><b>Click Object</b><span>Focus camera and display properties</span></div>
+            <div class="briefing-row"><b>ESC</b><span>Reset view to Earth</span></div>
           </div>
           <div class="briefing-section">
-            <div class="briefing-label">TIME WARP // TOP RIGHT</div>
-            <div class="briefing-row"><b>II 1x 60x 600x 1H/S 1D/S</b><span>PAUSE UP TO 1 DAY/SEC</span></div>
+            <div class="briefing-label">Time Control</div>
+            <div class="briefing-row"><b>Warp Controls</b><span>Adjust simulation speed from Pause to 1 Day/Sec</span></div>
           </div>
           <div class="briefing-section">
-            <div class="briefing-label">MARKER LEGEND</div>
+            <div class="briefing-label">Object Legend</div>
             <div class="briefing-legend">
-              <span><i class="sw sw-star"></i>STARLINK</span>
-              <span><i class="sw sw-ow"></i>ONEWEB</span>
+              <span><i class="sw sw-star"></i>Starlink</span>
+              <span><i class="sw sw-ow"></i>OneWeb</span>
               <span><i class="sw sw-nav"></i>GNSS</span>
-              <span><i class="sw sw-other"></i>OTHER SAT</span>
-              <span><i class="sw sw-ast"></i>ASTEROID</span>
-              <span><i class="sw sw-pha"></i>HAZARDOUS</span>
+              <span><i class="sw sw-other"></i>Satellite</span>
+              <span><i class="sw sw-ast"></i>Asteroid</span>
+              <span><i class="sw sw-pha"></i>Hazardous (PHA)</span>
             </div>
           </div>
-          <div class="panel-note dim">THREAT BOARD (LEFT) AND CENSUS / MAGI (BOTTOM) UPDATE LIVE FROM CELESTRAK AND CNEOS. CLICK ANY ROW TO TRACK THAT OBJECT.</div>
-          <button id="briefing-close">ACKNOWLEDGE ▸ BEGIN TRACKING</button>
+          <div class="panel-note dim">Data is sourced in real-time from NASA's JPL/CNEOS and CelesTrak TLE catalogs.</div>
+          <button id="briefing-close">CLOSE DOCUMENTATION</button>
         </div>
       </div>
     </div>
