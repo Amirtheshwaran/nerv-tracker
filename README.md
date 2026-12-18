@@ -1,47 +1,48 @@
 # nerv-tracker
 
-A near-earth object tracker with a NERV command-center look. It pulls live data
-from NASA and CelesTrak and draws Earth as a hologram globe with the active
-satellite catalog around it, plus this week's close-approach asteroids on their
-orbits. You can click any object to fly to it, and zoom from a single satellite
-out to the whole solar system.
+Browser-based 3D tracker for active satellites and near-Earth objects built with Three.js, TypeScript, `satellite.js`, and Vite.
 
-Built with Three.js and TypeScript, no backend. Runs entirely in the browser.
+**Live demo:** [amirtheshwaran.github.io/nerv-tracker](https://amirtheshwaran.github.io/nerv-tracker/)
 
-## What it shows
+No backend is required; data fetching, SGP4 orbital propagation, and rendering run entirely in the browser.
 
-Satellites come from the CelesTrak active catalog (Starlink, OneWeb, GPS and the
-rest) and are propagated with SGP4 in a web worker so the main thread stays smooth.
+## Data sources and offline behavior
 
-Asteroids come from NASA's close-approach feed for the next 7 days. Each one gets
-its orbit drawn around the Sun and a live miss-distance readout. Potentially
-hazardous objects trip an alert banner.
+| Source | Endpoint used | Caching / offline behavior |
+| --- | --- | --- |
+| Active satellites | CelesTrak GP JSON (`celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json`), 8 s timeout | Cached 3 hours via Cache API (`nerv-data-v1`). Falls back to bundled offline snapshot `public/tle-active.json` (14,875 records, epoch `2026-03-26`) when live fetch fails. Propagated off-main-thread in `src/workers/sgp4.worker.ts` using SGP4. |
+| Close-approach asteroids | NASA NeoWs API (`api.nasa.gov/neo/rest/v1/feed` and `/neo/{id}`), used as a CORS-friendly proxy for JPL/CNEOS data | Cached in `localStorage` (30 min feed, 7 days per-object orbits). **No bundled offline fallback:** offline or rate-limited (`429`) loads show an error and retry option. |
+| Sun, Moon, planets | Computed locally from Keplerian orbital elements (`src/kepler.ts`) | Works fully offline. |
 
-The Sun, Moon and eight planets are computed from Keplerian elements, each with a
-shaded surface (bands, polar caps, Saturn's rings).
+## API key rate limits
 
-## Running it
+A cold uncached load sends 1 feed request plus up to 14 sequential `/neo/{id}` requests (up to 15 requests total). NASA's default `DEMO_KEY` allows roughly 30 requests/hour, so two cold loads can exhaust it.
 
-```
+Get a free key at [api.nasa.gov](https://api.nasa.gov) and open the app once with `?key=YOUR_KEY`. The key is stored in `localStorage` for subsequent visits.
+
+## Development
+
+```bash
 npm install
 npm run dev
 ```
 
-The built-in NASA `DEMO_KEY` is limited to about 30 requests an hour. Get your own
-free key at https://api.nasa.gov and open the app once with `?key=YOUR_KEY`. It is
-saved in localStorage after that.
+Build and deploy (default branch is `master`; `deploy` publishes `dist/` to `gh-pages`):
 
-## Building and deploying
-
-```
+```bash
 npm run build
 npm run deploy
 ```
 
-`build` writes to `dist/`. `deploy` builds and pushes `dist/` to the `gh-pages`
-branch.
+Note: `npm run build` runs `tsc && vite build` with `base: './'` in `vite.config.ts`. No automated test suite is configured yet.
 
 ## Controls
 
-Drag to orbit, scroll to zoom, click an object to track it, Esc to return to Earth.
-The buttons in the HUD handle quick focus and time warp.
+Drag to orbit, scroll to zoom, click an object to track it, and press `Esc` to return to Earth. HUD buttons provide quick focus and time-warp controls.
+
+## Limitations
+
+- Bundled satellite fallback `public/tle-active.json` is dated `2026-03-26` (6.2 MB); SGP4 propagation accuracy degrades over time when running offline against an older snapshot.
+- `src/hud.ts` renders some API-supplied names and error messages via `innerHTML` without HTML escaping.
+- Google Fonts (`Share Tech Mono`, `Rajdhani`) are loaded externally in `index.html` and fall back to system monospace when offline.
+- No `LICENSE` file is currently committed in this repository.
