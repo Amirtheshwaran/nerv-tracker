@@ -43,6 +43,5 @@ Drag to orbit, scroll to zoom, click an object to track it, and press `Esc` to r
 ## Limitations
 
 - Bundled satellite fallback `public/tle-active.json` is dated `2026-03-26` (6.2 MB); SGP4 propagation accuracy degrades over time when running offline against an older snapshot.
-- `src/hud.ts` renders some API-supplied names and error messages via `innerHTML` without HTML escaping.
 - Google Fonts (`Share Tech Mono`, `Rajdhani`) are loaded externally in `index.html` and fall back to system monospace when offline.
 - No `LICENSE` file is currently committed in this repository.

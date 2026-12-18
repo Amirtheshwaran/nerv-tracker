@@ -101,15 +101,27 @@ export function renderThreatLoading() {
 
 export function renderThreatError(message: string, onRetry: () => void) {
   const ul = $('threat-list')
-  ul.innerHTML = `<li class="error-row">${message}<button class="retry-btn" type="button">RETRY</button></li>`
-  ul.querySelector('.retry-btn')!.addEventListener('click', onRetry)
+  ul.textContent = ''
+  const li = document.createElement('li')
+  li.className = 'error-row'
+  li.appendChild(document.createTextNode(message))
+  const btn = document.createElement('button')
+  btn.className = 'retry-btn'
+  btn.type = 'button'
+  btn.textContent = 'RETRY'
+  btn.addEventListener('click', onRetry)
+  li.appendChild(btn)
+  ul.appendChild(li)
 }
 
 export function renderThreatBoard(rows: ThreatRow[], onSelect: (key: string) => void) {
   const ul = $('threat-list')
-  ul.innerHTML = ''
+  ul.textContent = ''
   if (!rows.length) {
-    ul.innerHTML = '<li class="loading-row">NO OBJECTS IN WINDOW</li>'
+    const empty = document.createElement('li')
+    empty.className = 'loading-row'
+    empty.textContent = 'NO OBJECTS IN WINDOW'
+    ul.appendChild(empty)
     return
   }
   for (const r of rows) {
@@ -117,10 +129,28 @@ export function renderThreatBoard(rows: ThreatRow[], onSelect: (key: string) => 
     li.dataset.key = r.key
     if (r.pha) li.classList.add('pha')
     const dia = r.diameterKm != null ? (r.diameterKm * 1000).toFixed(0) + ' M' : '?'
-    li.innerHTML =
-      `<div class="t-name">${r.name}${r.pha ? ' ⚠' : ''}</div>` +
-      `<div class="t-row"><span>CA ${r.dateStr.slice(0, 12)}</span><b>${r.distLd.toFixed(1)} LD</b></div>` +
-      `<div class="t-row"><span>VEL ${r.vRelKms.toFixed(1)} KM/S</span><b>Ø ${dia}</b></div>`
+
+    const nameEl = document.createElement('div')
+    nameEl.className = 't-name'
+    nameEl.textContent = r.pha ? `${r.name} ⚠` : r.name
+
+    const row1 = document.createElement('div')
+    row1.className = 't-row'
+    const caSpan = document.createElement('span')
+    caSpan.textContent = `CA ${r.dateStr.slice(0, 12)}`
+    const distB = document.createElement('b')
+    distB.textContent = `${r.distLd.toFixed(1)} LD`
+    row1.append(caSpan, distB)
+
+    const row2 = document.createElement('div')
+    row2.className = 't-row'
+    const velSpan = document.createElement('span')
+    velSpan.textContent = `VEL ${r.vRelKms.toFixed(1)} KM/S`
+    const diaB = document.createElement('b')
+    diaB.textContent = `Ø ${dia}`
+    row2.append(velSpan, diaB)
+
+    li.append(nameEl, row1, row2)
     li.addEventListener('click', () => onSelect(r.key))
     ul.appendChild(li)
   }
@@ -136,12 +166,17 @@ export function setTarget(name: string, klass: string, rows: [string, string, bo
   $('target-name').textContent = name
   $('target-class').textContent = klass
   const table = $('target-data')
-  table.innerHTML = rows
-    .map(
-      ([k, v, warn]) =>
-        `<tr${warn ? ' class="warn"' : ''}><td>${k}</td><td>${v}</td></tr>`,
-    )
-    .join('')
+  table.textContent = ''
+  for (const [k, v, warn] of rows) {
+    const tr = document.createElement('tr')
+    if (warn) tr.className = 'warn'
+    const tdK = document.createElement('td')
+    tdK.textContent = k
+    const tdV = document.createElement('td')
+    tdV.textContent = v
+    tr.append(tdK, tdV)
+    table.appendChild(tr)
+  }
 }
 
 // ---------- operator briefing ----------
